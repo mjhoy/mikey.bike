@@ -15,8 +15,9 @@ layoutCtx (Layout{title, rssFeed}) = activeUrl <> maybeField "title" title <> ma
  where
   maybeField name (Just t) = constField name t
   maybeField _ Nothing = mempty
-  activeUrl = functionField "activeUrl" $ \args _ -> do
-    let arg = head args
-    route <- getUnderlying >>= getRoute
-    let currentUrl = fromMaybe "" route
-    pure $ if currentUrl == arg then "active" else ""
+  activeUrl = functionField "activeUrl" $ \args _ -> case args of
+    [arg] -> do
+      route <- getUnderlying >>= getRoute
+      let currentUrl = fromMaybe "" route
+      pure $ if currentUrl == arg then "active" else ""
+    _ -> fail ("activeUrl expects exactly one argument, got " ++ show (length args))
