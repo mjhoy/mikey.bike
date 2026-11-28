@@ -48,19 +48,22 @@ postIndexCtx posts = do
       (field "yearmonth" (return . fst . itemBody) <> listFieldWith "archivedposts" postCtx (return . snd . itemBody))
       (traverse (\(g, groupedPosts) -> makeItem (displayArchiveGrouping g, groupedPosts)) postsArchive)
 
+homeCompiler :: FileHashes -> Compiler (Item String)
+homeCompiler assetHashes = do
+  posts <- loadPosts
+  let detailPosts = take 1 posts
+  indexCtx <- postIndexCtx (drop 1 posts)
+
+  let homeCtx = listField "posts" postCtx (return detailPosts) <> indexCtx
+  makeItem ""
+    >>= loadAndApplyTemplate "templates/journal/home.html" homeCtx
+    >>= loadAndApplyTemplate "templates/base/layout.html" (layout $ Just "Journal")
+    >>= rewriteAssetUrls assetHashes
+
 indexRoute :: FileHashes -> Rules ()
 indexRoute assetHashes = do
   route idRoute
-  compile $ do
-    posts <- loadPosts
-    let detailPosts = take 1 posts
-    indexCtx <- postIndexCtx (drop 1 posts)
-
-    let homeCtx = listField "posts" postCtx (return detailPosts) <> indexCtx
-    makeItem ""
-      >>= loadAndApplyTemplate "templates/journal/home.html" homeCtx
-      >>= loadAndApplyTemplate "templates/base/layout.html" (layoutCtx $ Layout{title = Just "Journal", rssFeed = Just "/j/rss.xml"})
-      >>= rewriteAssetUrls assetHashes
+  compile $ homeCompiler assetHashes
 
 rssUrl :: String
 rssUrl = "/j/rss.xml"
@@ -111,13 +114,4 @@ rules assetHashes = do
 
   create ["j/index.html"] $ do
     route idRoute
-    compile $ do
-      posts <- loadPosts
-      let detailPosts = take 1 posts
-      indexCtx <- postIndexCtx (drop 1 posts)
-
-      let homeCtx = listField "posts" postCtx (return detailPosts) <> indexCtx
-      makeItem ""
-        >>= loadAndApplyTemplate "templates/journal/home.html" homeCtx
-        >>= loadAndApplyTemplate "templates/base/layout.html" (layout $ Just "Journal")
-        >>= rewriteAssetUrls assetHashes
+    compile $ homeCompiler assetHashes
