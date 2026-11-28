@@ -53,6 +53,7 @@ test-suite test
   hs-source-dirs:   test
   main-is:          Spec.hs
   other-modules:    AssetHashingSpec
+                  , ArchiveGroupingSpec
                   , LinkCheckSpec
                   , ListsSpec
                   , SiteSpec
@@ -62,4 +63,5 @@ test-suite test
                   , hakyll == 4.15.*
                   , hspec ^>= 2.11.9
                   , mikey-bike
+                  , time >=1.6
   build-tool-depends: hspec-discover:hspec-discover
