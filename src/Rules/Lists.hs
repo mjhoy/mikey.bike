@@ -38,7 +38,6 @@ rules assetHashes = do
       stars <- starCtx
       pandocCompiler
         >>= loadAndApplyTemplate "templates/lists/item.html" (stars <> listCtx)
-        >>= rewriteAssetUrls assetHashes
         >>= saveSnapshot "content"
 
   create ["lists.html"] $ do
