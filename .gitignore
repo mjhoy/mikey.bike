@@ -4,3 +4,4 @@
 /_site/
 /dist/
 /dist-newstyle/
+/cabal.project.local
