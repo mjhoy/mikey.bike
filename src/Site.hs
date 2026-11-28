@@ -2,6 +2,7 @@
 
 module Site
   ( site
+  , miscRoutePath
   ) where
 
 import AssetHashing
@@ -12,7 +13,8 @@ import AssetHashing
 import Control.Arrow ((>>>))
 import Hakyll
 import System.FilePath
-  ( replaceExtension
+  ( joinPath
+  , replaceExtension
   , splitDirectories
   )
 
@@ -63,8 +65,7 @@ site = do
     Notes.rules assetHashes
 
     match "misc/**" $ do
-      -- Drop "misc/" from the URL.
-      route $ customRoute $ toFilePath >>> splitDirectories >>> drop 1 >>> concat >>> flip replaceExtension "html"
+      route $ customRoute (miscRoutePath . toFilePath)
       compile $
         pandocCompiler
           >>= loadAndApplyTemplate "templates/writing.html" defaultContext
@@ -74,3 +75,6 @@ site = do
     Lists.rules assetHashes
 
     match "templates/**" $ compile templateBodyCompiler
+
+miscRoutePath :: FilePath -> FilePath
+miscRoutePath = splitDirectories >>> drop 1 >>> joinPath >>> flip replaceExtension "html"
