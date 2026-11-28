@@ -28,9 +28,8 @@ site = do
   hakyll $ do
     imageHashes <- preprocess (mkFileHashes "images")
     cssHashes <- preprocess (mkFileHashes "stylesheets")
-    jsHashes <- preprocess (mkFileHashes "js")
 
-    let assetHashes = imageHashes <> cssHashes <> jsHashes
+    let assetHashes = imageHashes <> cssHashes
 
     match "images/*" $ do
       route $ assetHashRoute imageHashes
@@ -38,14 +37,6 @@ site = do
 
     match "images/**/*" $ do
       route $ assetHashRoute imageHashes
-      compile copyFileCompiler
-
-    match "js/*" $ do
-      route $ assetHashRoute jsHashes
-      compile copyFileCompiler
-
-    match "js/**/*" $ do
-      route idRoute
       compile copyFileCompiler
 
     match "stylesheets/*.css" $ do
