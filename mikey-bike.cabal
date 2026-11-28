@@ -21,7 +21,6 @@ executable site
 
 library
   hs-source-dirs:   src
-  ghc-options:      -threaded
   default-language: Haskell2010
   exposed-modules:  Rules.Writing
                   , Rules.Journal
