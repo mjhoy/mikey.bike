@@ -1,22 +1,32 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
-module Rules.Lists (rules) where
+module Rules.Lists (rules, renderStars) where
 
 import AssetHashing (FileHashes, rewriteAssetUrls)
 import Contexts.Layout (Layout (..), layoutCtx)
-import Data.Maybe (fromMaybe)
 import Hakyll
+import Text.Read (readMaybe)
 
-starCtx :: Context String
-starCtx = field "stars" $ \item -> do
-  metadata <- getMetadata (itemIdentifier item)
-  let s = lookupString "stars" metadata
-  let n = read (fromMaybe "0" s) :: Int
-  pure $ replicate n '★'
+starCtx :: Compiler (Context String)
+starCtx = do
+  ident <- getUnderlying
+  stars <- getMetadataField ident "stars"
+  case renderStars stars of
+    Right rendered -> pure (constField "stars" rendered)
+    Left err -> fail (toFilePath ident ++ ": " ++ err)
+
+renderStars :: Maybe String -> Either String String
+renderStars Nothing = Right ""
+renderStars (Just s) = case readMaybe s :: Maybe Int of
+  Just 0 -> Right ""
+  Just 1 -> Right "★"
+  Just 2 -> Right "★★"
+  Just 3 -> Right "★★★"
+  _ -> Left ("got " ++ s ++ " for stars; can only be 0, 1, 2 or 3")
 
 listCtx :: Context String
-listCtx = dateField "date" "%B %e, %Y" <> starCtx <> defaultContext
+listCtx = dateField "date" "%B %e, %Y" <> defaultContext
 
 loadItems :: Compiler [Item String]
 loadItems = loadAllSnapshots "lists/**" "content"
@@ -25,8 +35,9 @@ rules :: FileHashes -> Rules ()
 rules assetHashes = do
   match "lists/**" $ do
     compile $ do
+      stars <- starCtx
       pandocCompiler
-        >>= loadAndApplyTemplate "templates/lists/item.html" listCtx
+        >>= loadAndApplyTemplate "templates/lists/item.html" (stars <> listCtx)
         >>= rewriteAssetUrls assetHashes
         >>= saveSnapshot "content"
 
