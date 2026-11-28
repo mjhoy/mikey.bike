@@ -1,0 +1,5 @@
+-- Optional local settings for editor documentation. To use run
+-- cp cabal.project.local.example cabal.project.local
+package *
+  documentation: True
+  ghc-options: -haddock

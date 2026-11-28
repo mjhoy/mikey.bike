@@ -1,3 +1,0 @@
-package *
-  documentation: True
-  ghc-options: -haddock
