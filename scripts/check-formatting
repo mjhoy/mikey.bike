@@ -2,4 +2,4 @@
 
 set -eoux pipefail
 
-fourmolu --mode check src
+fourmolu --mode check src test
