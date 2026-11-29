@@ -48,4 +48,3 @@ spec = do
     it "leaves malformed escapes" $ do
       percentDecode "100%" `shouldBe` "100%"
       percentDecode "%zz" `shouldBe` "%zz"
-
